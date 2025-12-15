@@ -1,4 +1,4 @@
-export type EnemyType = 'meruem' | 'shizuku' | 'hisoka' | 'troll';
+export type EnemyType = 'troll' | 'spam' | 'hater';
 
 export interface Position {
   x: number;
@@ -8,8 +8,17 @@ export interface Position {
 export interface EnemyAttack {
   name: string;
   damage: number;
-  animation: 'tail-swipe' | 'vacuum-suck' | 'card-throw' | 'gas-emit' | 'clone';
+  energyCost: number;
+  animation: 'tail-swipe' | 'vacuum-suck' | 'card-throw';
   description: string;
+}
+
+export interface UltimateAttack {
+  name: string;
+  damage: number;
+  animation: string;
+  line: string;
+  chargeRounds: number;
 }
 
 export interface Enemy {
@@ -19,7 +28,11 @@ export interface Enemy {
   comment: string;
   health: number;
   maxHealth: number;
+  energy: number;
+  maxEnergy: number;
   attack: EnemyAttack;
+  ultimate: UltimateAttack;
+  ultimateCharge: number;
   defeated: boolean;
   position?: Position;
 }
@@ -28,8 +41,17 @@ export interface PlayerAttack {
   id: string;
   name: string;
   damage: number;
+  energyCost: number;
   description: string;
   animation: 'jajanken-rock' | 'jajanken-paper' | 'jajanken-scissors' | 'basic-punch';
+}
+
+export interface PlayerUltimate {
+  name: string;
+  damage: number;
+  animation: string;
+  line: string;
+  chargeRounds: number;
 }
 
 export interface GoodComment {
@@ -55,19 +77,26 @@ export interface Level {
 export interface Player {
   health: number;
   maxHealth: number;
+  energy: number;
+  maxEnergy: number;
   attackPower: number;
   level: number;
   xp: number;
   xpToNext: number;
   position: Position;
   attacks: PlayerAttack[];
+  ultimate: PlayerUltimate;
+  ultimateCharge: number;
 }
 
 export interface BattleState {
   turn: 'player' | 'enemy';
+  round: number;
   currentEnemyIndex: number;
   selectedAttack: PlayerAttack | null;
   animatingAttack: string | null;
+  showingUltimateLine: string | null;
+  chargingAttack: boolean;
   battleLog: string[];
 }
 
@@ -76,6 +105,6 @@ export interface GameState {
   levels: Level[];
   currentLevel: Level | null;
   inBattle: boolean;
-  gamePhase: 'world' | 'cutscene' | 'battle' | 'victory' | 'defeat';
+  gamePhase: 'feed' | 'cutscene' | 'battle' | 'victory' | 'defeat';
   battleState: BattleState | null;
 }

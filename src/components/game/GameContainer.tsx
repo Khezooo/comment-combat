@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Level, Player, GameState } from '@/types/game';
 import { initialLevels, initialPlayer } from '@/data/levels';
-import { WorldMap } from './WorldMap';
+import { FeedScreen } from './FeedScreen';
 import { BattleCutscene } from './BattleCutscene';
 import { TurnBattleScreen } from './TurnBattleScreen';
 import { VictoryScreen } from './VictoryScreen';
@@ -14,28 +14,25 @@ export const GameContainer = () => {
     levels: initialLevels.map((l) => ({ ...l, enemies: l.enemies.map((e) => ({ ...e })) })),
     currentLevel: null,
     inBattle: false,
-    gamePhase: 'world',
+    gamePhase: 'feed',
     battleState: null,
   });
 
   const [xpGained, setXpGained] = useState(0);
 
-  const handleMove = useCallback((position: { x: number; y: number }) => {
-    setGameState((prev) => ({
-      ...prev,
-      player: {
-        ...prev.player,
-        position,
-      },
-    }));
-  }, []);
+  const handleSelectLevel = useCallback((level: Level) => {
+    if (!level.unlocked) {
+      toast.error('Complete previous levels first!');
+      return;
+    }
 
-  const handleEnterLevel = useCallback((level: Level) => {
     const resetLevel = {
       ...level,
       enemies: level.enemies.map((e) => ({
         ...e,
         health: e.maxHealth,
+        energy: e.maxEnergy,
+        ultimateCharge: 0,
         defeated: false,
       })),
     };
@@ -54,6 +51,8 @@ export const GameContainer = () => {
       player: {
         ...prev.player,
         health: prev.player.maxHealth,
+        energy: prev.player.maxEnergy,
+        ultimateCharge: 0,
       },
     }));
   }, []);
@@ -70,8 +69,9 @@ export const GameContainer = () => {
       while (newPlayer.xp >= newPlayer.xpToNext) {
         newPlayer.xp -= newPlayer.xpToNext;
         newPlayer.level += 1;
-        newPlayer.maxHealth += 25;
-        newPlayer.attackPower += 8;
+        newPlayer.maxHealth += 30;
+        newPlayer.maxEnergy += 15;
+        newPlayer.attackPower += 10;
         newPlayer.xpToNext = Math.floor(newPlayer.xpToNext * 1.5);
         newPlayer.health = newPlayer.maxHealth;
         toast.success(`Level Up! Now level ${newPlayer.level}! 🎉`);
@@ -105,18 +105,20 @@ export const GameContainer = () => {
 
   const handleRetry = useCallback(() => {
     if (gameState.currentLevel) {
-      handleEnterLevel(gameState.currentLevel);
+      handleSelectLevel(gameState.currentLevel);
     }
-  }, [gameState.currentLevel, handleEnterLevel]);
+  }, [gameState.currentLevel, handleSelectLevel]);
 
   const handleExit = useCallback(() => {
     setGameState((prev) => ({
       ...prev,
       currentLevel: null,
-      gamePhase: 'world',
+      gamePhase: 'feed',
       player: {
         ...prev.player,
         health: prev.player.maxHealth,
+        energy: prev.player.maxEnergy,
+        ultimateCharge: 0,
       },
     }));
   }, []);
@@ -125,29 +127,18 @@ export const GameContainer = () => {
     setGameState((prev) => ({
       ...prev,
       currentLevel: null,
-      gamePhase: 'world',
+      gamePhase: 'feed',
     }));
   }, []);
 
   switch (gameState.gamePhase) {
-    case 'world':
+    case 'feed':
       return (
-        <div className="min-h-screen bg-background p-4">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-3xl font-black text-center mb-4 text-primary">
-              🛡️ Comment Guardian
-            </h1>
-            <p className="text-center text-muted-foreground mb-6">
-              Navigate to a level and press SPACE to enter
-            </p>
-            <WorldMap
-              player={gameState.player}
-              levels={gameState.levels}
-              onMove={handleMove}
-              onEnterLevel={handleEnterLevel}
-            />
-          </div>
-        </div>
+        <FeedScreen
+          levels={gameState.levels}
+          player={gameState.player}
+          onSelectLevel={handleSelectLevel}
+        />
       );
 
     case 'cutscene':
