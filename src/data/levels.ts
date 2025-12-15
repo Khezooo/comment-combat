@@ -1,41 +1,75 @@
-import { Level, Enemy, GoodComment, Player, EnemyAttack } from '@/types/game';
+import { Level, Enemy, GoodComment, Player, EnemyAttack, UltimateAttack } from '@/types/game';
 
 const createAttack = (type: Enemy['type']): EnemyAttack => {
   switch (type) {
-    case 'meruem':
+    case 'hater': // Meruem
       return {
         name: 'Tail Devastation',
-        damage: 25,
+        damage: 20,
+        energyCost: 15,
         animation: 'tail-swipe',
-        description: 'Meruem strikes with his powerful tail!',
+        description: 'Strikes with a powerful tail whip!',
       };
-    case 'shizuku':
+    case 'spam': // Shizuku
       return {
         name: 'Blinky Vacuum',
-        damage: 18,
+        damage: 15,
+        energyCost: 12,
         animation: 'vacuum-suck',
-        description: 'Shizuku sucks away your energy with Blinky!',
+        description: 'Sucks away your energy with Blinky!',
       };
-    case 'hisoka':
+    case 'troll': // Hisoka
       return {
         name: 'Card Storm',
-        damage: 22,
+        damage: 18,
+        energyCost: 10,
         animation: 'card-throw',
-        description: 'Hisoka throws razor-sharp cards!',
-      };
-    case 'troll':
-      return {
-        name: 'Toxic Gas',
-        damage: 12,
-        animation: 'gas-emit',
-        description: 'The troll emits a cloud of toxic negativity!',
+        description: 'Throws razor-sharp playing cards!',
       };
     default:
       return {
         name: 'Attack',
         damage: 10,
-        animation: 'gas-emit',
+        energyCost: 5,
+        animation: 'card-throw',
         description: 'An attack!',
+      };
+  }
+};
+
+const createUltimate = (type: Enemy['type']): UltimateAttack => {
+  switch (type) {
+    case 'hater': // Meruem
+      return {
+        name: 'King\'s Wrath',
+        damage: 50,
+        animation: 'ultimate-tail',
+        line: '"Kneel before the King of Ants!"',
+        chargeRounds: 5,
+      };
+    case 'spam': // Shizuku
+      return {
+        name: 'Blinky Devour',
+        damage: 40,
+        animation: 'ultimate-vacuum',
+        line: '"Blinky... consume everything!"',
+        chargeRounds: 5,
+      };
+    case 'troll': // Hisoka
+      return {
+        name: 'Bungee Gum Finale',
+        damage: 45,
+        animation: 'ultimate-cards',
+        line: '"Bungee Gum has the properties of both rubber AND gum~ ♠"',
+        chargeRounds: 5,
+      };
+    default:
+      return {
+        name: 'Ultimate',
+        damage: 30,
+        animation: 'ultimate-generic',
+        line: '"Ultimate attack!"',
+        chargeRounds: 5,
       };
   }
 };
@@ -45,15 +79,20 @@ const createEnemy = (
   type: Enemy['type'],
   name: string,
   comment: string,
-  health: number
+  health: number,
+  levelScaling: number = 1
 ): Enemy => ({
   id,
   type,
   name,
   comment,
-  health,
-  maxHealth: health,
+  health: Math.floor(health * (1 + levelScaling * 0.1)), // Enemies scale slower
+  maxHealth: Math.floor(health * (1 + levelScaling * 0.1)),
+  energy: 50,
+  maxEnergy: 50,
   attack: createAttack(type),
+  ultimate: createUltimate(type),
+  ultimateCharge: 0,
   defeated: false,
 });
 
@@ -71,8 +110,7 @@ export const initialLevels: Level[] = [
     avatar: '🎨',
     caption: 'Just finished my latest painting!',
     enemies: [
-      createEnemy('1-1', 'troll', 'Toxic Troll', 'lol thats ugly 😂', 60),
-      createEnemy('1-2', 'hisoka', 'Hisoka', 'How boring... let me spice things up ♠', 80),
+      createEnemy('1-1', 'troll', 'Troll', 'lol thats ugly 😂 ♠', 70, 1),
     ],
     goodComments: [
       createGoodComment('g1-1', 'This is beautiful! Love the colors! 💜', 'art_lover99'),
@@ -88,9 +126,8 @@ export const initialLevels: Level[] = [
     avatar: '💪',
     caption: 'Day 30 of my workout journey!',
     enemies: [
-      createEnemy('2-1', 'shizuku', 'Shizuku', 'Let me clean up this mess...', 90),
-      createEnemy('2-2', 'troll', 'Spam Bot', 'BUY MY DIET PILLS!!!', 50),
-      createEnemy('2-3', 'meruem', 'Meruem', 'Pathetic human efforts...', 120),
+      createEnemy('2-1', 'spam', 'Spam', 'Let me clean up your progress...', 80, 1),
+      createEnemy('2-2', 'troll', 'Troll', 'Nice try but still weak ♦', 75, 1),
     ],
     goodComments: [
       createGoodComment('g2-1', 'Amazing progress! 🔥', 'gym_buddy'),
@@ -106,10 +143,9 @@ export const initialLevels: Level[] = [
     avatar: '🎮',
     caption: 'Finally beat the final boss!',
     enemies: [
-      createEnemy('3-1', 'hisoka', 'Hisoka', 'A worthy opponent? Show me! ♦', 100),
-      createEnemy('3-2', 'meruem', 'Meruem', 'You dare challenge the king?', 150),
-      createEnemy('3-3', 'shizuku', 'Shizuku', 'Time to clean house...', 85),
-      createEnemy('3-4', 'troll', 'Elite Troll', 'git gud noob 💀', 70),
+      createEnemy('3-1', 'troll', 'Troll', 'Show me what you got! ♣', 90, 2),
+      createEnemy('3-2', 'hater', 'Hater', 'Pathetic human achievements...', 120, 2),
+      createEnemy('3-3', 'spam', 'Spam', 'Time to vacuum your joy...', 85, 2),
     ],
     goodComments: [
       createGoodComment('g3-1', 'GG! That boss is tough! 🎉', 'fellow_gamer'),
@@ -121,39 +157,53 @@ export const initialLevels: Level[] = [
 ];
 
 export const initialPlayer: Player = {
-  health: 150,
-  maxHealth: 150,
-  attackPower: 20,
+  health: 200,
+  maxHealth: 200,
+  energy: 100,
+  maxEnergy: 100,
+  attackPower: 25,
   level: 1,
   xp: 0,
   xpToNext: 50,
   position: { x: 100, y: 300 },
+  ultimateCharge: 0,
+  ultimate: {
+    name: 'Jajanken: MAX POWER',
+    damage: 80,
+    animation: 'ultimate-jajanken',
+    line: '"First comes rock... JAJANKEN!!!"',
+    chargeRounds: 3,
+  },
   attacks: [
     {
       id: 'rock',
-      name: 'Jajanken: Rock',
-      damage: 35,
-      description: 'A powerful punch charged with Nen!',
+      name: 'Rock',
+      damage: 40,
+      energyCost: 25,
+      description: 'A powerful Nen-charged punch!',
       animation: 'jajanken-rock',
     },
     {
       id: 'paper',
-      name: 'Jajanken: Paper',
-      damage: 25,
-      description: 'An aura blast that hits from range!',
+      name: 'Paper',
+      damage: 30,
+      energyCost: 20,
+      description: 'An aura projectile blast!',
       animation: 'jajanken-paper',
     },
     {
       id: 'scissors',
-      name: 'Jajanken: Scissors',
-      damage: 30,
-      description: 'A sharp cutting aura attack!',
+      name: 'Scissors',
+      damage: 35,
+      energyCost: 22,
+      description: 'A sharp cutting aura blade!',
       animation: 'jajanken-scissors',
     },
     {
       id: 'punch',
-      name: 'Basic Punch',
+      name: 'Punch',
       damage: 15,
+      energyCost: 5,
       description: 'A quick basic attack.',
       animation: 'basic-punch',
     },

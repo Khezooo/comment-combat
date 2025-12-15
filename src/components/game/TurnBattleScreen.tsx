@@ -7,6 +7,7 @@ import meruemSprite from '@/assets/sprites/meruem.jpeg';
 import shizukuSprite from '@/assets/sprites/shizuku.png';
 import hisokaSprite from '@/assets/sprites/hisoka.png';
 import { toast } from 'sonner';
+import { Zap, Heart, Sparkles } from 'lucide-react';
 
 interface TurnBattleScreenProps {
   level: Level;
@@ -18,14 +19,19 @@ interface TurnBattleScreenProps {
 
 export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }: TurnBattleScreenProps) => {
   const [enemies, setEnemies] = useState<Enemy[]>(() => 
-    level.enemies.map(e => ({ ...e, health: e.maxHealth, defeated: false }))
+    level.enemies.map(e => ({ ...e, health: e.maxHealth, energy: e.maxEnergy, ultimateCharge: 0, defeated: false }))
   );
   const [playerHealth, setPlayerHealth] = useState(player.health);
+  const [playerEnergy, setPlayerEnergy] = useState(player.maxEnergy);
+  const [playerUltCharge, setPlayerUltCharge] = useState(0);
   const [battleState, setBattleState] = useState<BattleState>({
     turn: 'player',
+    round: 1,
     currentEnemyIndex: 0,
     selectedAttack: null,
     animatingAttack: null,
+    showingUltimateLine: null,
+    chargingAttack: false,
     battleLog: ['Battle started! Choose your attack!'],
   });
   const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
@@ -33,10 +39,10 @@ export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }:
 
   const getEnemySprite = (type: string) => {
     switch (type) {
-      case 'meruem': return meruemSprite;
-      case 'shizuku': return shizukuSprite;
-      case 'hisoka': return hisokaSprite;
-      default: return null;
+      case 'hater': return meruemSprite;
+      case 'spam': return shizukuSprite;
+      case 'troll': return hisokaSprite;
+      default: return hisokaSprite;
     }
   };
 
@@ -49,7 +55,20 @@ export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }:
 
   const handleAttackSelect = (attack: PlayerAttack) => {
     if (isAnimating || battleState.turn !== 'player') return;
+    if (playerEnergy < attack.energyCost) {
+      toast.error('Not enough energy!');
+      return;
+    }
     setBattleState(prev => ({ ...prev, selectedAttack: attack }));
+  };
+
+  const handleUltimateSelect = () => {
+    if (isAnimating || battleState.turn !== 'player') return;
+    if (playerUltCharge < player.ultimate.chargeRounds) {
+      toast.error(`Ultimate charges in ${player.ultimate.chargeRounds - playerUltCharge} rounds!`);
+      return;
+    }
+    executeUltimateAttack();
   };
 
   const handleTargetSelect = (enemyId: string) => {
@@ -61,226 +80,467 @@ export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }:
     executePlayerAttack(battleState.selectedAttack, enemyId);
   };
 
-  const executePlayerAttack = (attack: PlayerAttack, targetId: string) => {
+  const executeUltimateAttack = () => {
     setIsAnimating(true);
-    setBattleState(prev => ({ ...prev, animatingAttack: attack.animation }));
+    setBattleState(prev => ({ 
+      ...prev, 
+      showingUltimateLine: player.ultimate.line,
+      chargingAttack: true,
+    }));
 
+    // Show ultimate line
     setTimeout(() => {
-      const damage = attack.damage + Math.floor(player.attackPower * 0.5);
-      setEnemies(prev => prev.map(e => {
-        if (e.id === targetId) {
-          const newHealth = Math.max(0, e.health - damage);
-          return { ...e, health: newHealth, defeated: newHealth <= 0 };
-        }
-        return e;
-      }));
+      setBattleState(prev => ({ ...prev, animatingAttack: 'ultimate-jajanken', showingUltimateLine: null }));
 
-      addLog(`Gon uses ${attack.name}! ${damage} damage!`);
-      toast.success(`${attack.name}: -${damage} HP!`, { duration: 1000 });
-
+      // Deal damage to all enemies
       setTimeout(() => {
-        setBattleState(prev => ({ ...prev, animatingAttack: null, selectedAttack: null }));
-        setSelectedTarget(null);
-        setIsAnimating(false);
+        const damage = player.ultimate.damage + player.attackPower;
+        setEnemies(prev => prev.map(e => {
+          if (!e.defeated) {
+            const newHealth = Math.max(0, e.health - damage);
+            return { ...e, health: newHealth, defeated: newHealth <= 0 };
+          }
+          return e;
+        }));
 
-        // Check victory
-        const remainingEnemies = enemies.filter(e => e.id !== targetId ? !e.defeated : e.health > damage);
-        if (remainingEnemies.length === 0) {
-          const xp = level.enemies.reduce((sum, e) => sum + e.maxHealth, 0);
-          setTimeout(() => onVictory(xp), 500);
-          return;
-        }
+        addLog(`Gon uses ${player.ultimate.name}! ${damage} damage to ALL!`);
+        toast.success(`${player.ultimate.name}: -${damage} HP to all enemies!`, { duration: 1500 });
+        setPlayerUltCharge(0);
 
-        // Enemy turn
-        setBattleState(prev => ({ ...prev, turn: 'enemy' }));
-        executeEnemyTurn();
-      }, 500);
-    }, 800);
+        setTimeout(() => {
+          finishPlayerTurn();
+        }, 800);
+      }, 1500);
+    }, 2000);
   };
 
-  const executeEnemyTurn = () => {
-    const aliveEnemies = enemies.filter(e => !e.defeated && e.health > 0);
+  const executePlayerAttack = (attack: PlayerAttack, targetId: string) => {
+    setIsAnimating(true);
+    setPlayerEnergy(prev => prev - attack.energyCost);
+    setBattleState(prev => ({ ...prev, chargingAttack: true }));
+
+    // Charge up phase
+    setTimeout(() => {
+      setBattleState(prev => ({ ...prev, animatingAttack: attack.animation, chargingAttack: false }));
+
+      // Attack lands
+      setTimeout(() => {
+        const damage = attack.damage + Math.floor(player.attackPower * 0.5);
+        setEnemies(prev => prev.map(e => {
+          if (e.id === targetId) {
+            const newHealth = Math.max(0, e.health - damage);
+            return { ...e, health: newHealth, defeated: newHealth <= 0 };
+          }
+          return e;
+        }));
+
+        addLog(`Gon uses ${attack.name}! ${damage} damage!`);
+        toast.success(`${attack.name}: -${damage} HP!`, { duration: 1000 });
+
+        setTimeout(() => {
+          finishPlayerTurn();
+        }, 500);
+      }, 800);
+    }, 600);
+  };
+
+  const finishPlayerTurn = () => {
+    setBattleState(prev => ({ ...prev, animatingAttack: null, selectedAttack: null, chargingAttack: false }));
+    setSelectedTarget(null);
+    setIsAnimating(false);
+
+    // Increment ultimate charge
+    setPlayerUltCharge(prev => Math.min(prev + 1, player.ultimate.chargeRounds));
+
+    // Check victory
+    const remainingEnemies = enemies.filter(e => !e.defeated && e.health > 0);
+    
+    // Need to check updated state
+    setTimeout(() => {
+      setEnemies(currentEnemies => {
+        const alive = currentEnemies.filter(e => !e.defeated && e.health > 0);
+        if (alive.length === 0) {
+          const xp = level.enemies.reduce((sum, e) => sum + e.maxHealth, 0);
+          setTimeout(() => onVictory(xp), 500);
+        } else {
+          setBattleState(prev => ({ ...prev, turn: 'enemy' }));
+          executeEnemyTurn(currentEnemies.filter(e => !e.defeated && e.health > 0));
+        }
+        return currentEnemies;
+      });
+    }, 100);
+  };
+
+  const executeEnemyTurn = (aliveEnemies: Enemy[]) => {
     if (aliveEnemies.length === 0) return;
 
     let delay = 0;
-    let totalDamage = 0;
 
     aliveEnemies.forEach((enemy, index) => {
       setTimeout(() => {
         setIsAnimating(true);
-        setBattleState(prev => ({ ...prev, animatingAttack: enemy.attack.animation }));
 
-        setTimeout(() => {
-          const damage = enemy.attack.damage;
-          totalDamage += damage;
+        // Check if enemy can use ultimate
+        const canUseUlt = enemy.ultimateCharge >= enemy.ultimate.chargeRounds;
+        
+        if (canUseUlt) {
+          // Show ultimate line
+          setBattleState(prev => ({ ...prev, showingUltimateLine: enemy.ultimate.line }));
           
-          setPlayerHealth(prev => {
-            const newHealth = Math.max(0, prev - damage);
-            if (newHealth <= 0) {
-              setTimeout(() => onDefeat(), 500);
-            }
-            return newHealth;
-          });
+          setTimeout(() => {
+            setBattleState(prev => ({ ...prev, animatingAttack: enemy.ultimate.animation, showingUltimateLine: null }));
 
-          addLog(`${enemy.name} uses ${enemy.attack.name}! ${damage} damage!`);
-          toast.error(`${enemy.attack.name}: -${damage} HP!`, { duration: 800 });
-
-          if (index === aliveEnemies.length - 1) {
             setTimeout(() => {
-              setBattleState(prev => ({ ...prev, turn: 'player', animatingAttack: null }));
-              setIsAnimating(false);
-              addLog("Your turn! Choose an attack!");
-            }, 500);
+              const damage = enemy.ultimate.damage;
+              setPlayerHealth(prev => {
+                const newHealth = Math.max(0, prev - damage);
+                if (newHealth <= 0) {
+                  setTimeout(() => onDefeat(), 500);
+                }
+                return newHealth;
+              });
+
+              // Reset ultimate charge
+              setEnemies(prev => prev.map(e => 
+                e.id === enemy.id ? { ...e, ultimateCharge: 0 } : e
+              ));
+
+              addLog(`${enemy.name} uses ${enemy.ultimate.name}! ${damage} damage!`);
+              toast.error(`${enemy.ultimate.name}: -${damage} HP!`, { duration: 1200 });
+
+              if (index === aliveEnemies.length - 1) {
+                finishEnemyTurn();
+              }
+            }, 1200);
+          }, 2000);
+        } else {
+          // Regular attack
+          if (enemy.energy >= enemy.attack.energyCost) {
+            setBattleState(prev => ({ ...prev, animatingAttack: enemy.attack.animation }));
+
+            setTimeout(() => {
+              const damage = enemy.attack.damage;
+              setPlayerHealth(prev => {
+                const newHealth = Math.max(0, prev - damage);
+                if (newHealth <= 0) {
+                  setTimeout(() => onDefeat(), 500);
+                }
+                return newHealth;
+              });
+
+              // Increment enemy ultimate charge
+              setEnemies(prev => prev.map(e => 
+                e.id === enemy.id ? { 
+                  ...e, 
+                  energy: e.energy - e.attack.energyCost,
+                  ultimateCharge: Math.min(e.ultimateCharge + 1, e.ultimate.chargeRounds)
+                } : e
+              ));
+
+              addLog(`${enemy.name} uses ${enemy.attack.name}! ${damage} damage!`);
+              toast.error(`${enemy.attack.name}: -${damage} HP!`, { duration: 800 });
+
+              if (index === aliveEnemies.length - 1) {
+                finishEnemyTurn();
+              }
+            }, 800);
+          } else {
+            // Skip turn if no energy
+            addLog(`${enemy.name} is tired and skips turn!`);
+            setEnemies(prev => prev.map(e => 
+              e.id === enemy.id ? { 
+                ...e, 
+                energy: Math.min(e.energy + 10, e.maxEnergy),
+                ultimateCharge: Math.min(e.ultimateCharge + 1, e.ultimate.chargeRounds)
+              } : e
+            ));
+            
+            if (index === aliveEnemies.length - 1) {
+              finishEnemyTurn();
+            }
           }
-        }, 600);
+        }
       }, delay);
-      delay += 1200;
+      delay += 1800;
     });
   };
 
+  const finishEnemyTurn = () => {
+    setTimeout(() => {
+      setBattleState(prev => ({ 
+        ...prev, 
+        turn: 'player', 
+        animatingAttack: null,
+        round: prev.round + 1,
+      }));
+      setIsAnimating(false);
+      // Recover some energy each turn
+      setPlayerEnergy(prev => Math.min(prev + 15, player.maxEnergy));
+      addLog("Your turn! Choose an attack!");
+    }, 500);
+  };
+
   const aliveEnemies = enemies.filter(e => !e.defeated);
+  const ultReady = playerUltCharge >= player.ultimate.chargeRounds;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-secondary to-background p-4">
+    <div className="min-h-screen bg-gradient-to-b from-background via-card to-background p-4">
+      {/* Ultimate Line Overlay */}
+      {battleState.showingUltimateLine && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+          <div className="text-center animate-scale-in">
+            <p className="text-3xl md:text-5xl font-bold text-primary italic animate-pulse">
+              {battleState.showingUltimateLine}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-bold text-primary">⚔️ {level.author}'s {level.type}</h1>
-          <Button variant="outline" size="sm" onClick={onExit}>Flee</Button>
+        {/* Header - Comments Section Style */}
+        <div className="flex items-center gap-3 mb-4 p-3 bg-card rounded-xl border border-border">
+          <span className="text-2xl">{level.avatar}</span>
+          <div>
+            <p className="font-bold text-foreground">{level.author}</p>
+            <p className="text-sm text-muted-foreground">{level.caption}</p>
+          </div>
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={onExit}>✕</Button>
         </div>
 
-        {/* Battle Arena */}
-        <div className="relative bg-card rounded-xl border-2 border-border p-6 mb-4 min-h-[300px]">
-          {/* Enemies */}
-          <div className="flex justify-end gap-4 mb-8">
-            {enemies.map((enemy) => (
-              <div
-                key={enemy.id}
-                onClick={() => handleTargetSelect(enemy.id)}
-                className={`relative cursor-pointer transition-all duration-300 ${
-                  enemy.defeated ? 'opacity-30 grayscale' : 'hover:scale-105'
-                } ${selectedTarget === enemy.id ? 'ring-4 ring-primary rounded-xl' : ''}
-                ${battleState.selectedAttack && !enemy.defeated ? 'animate-pulse-glow' : ''}
-                ${battleState.animatingAttack === enemy.attack.animation ? 'animate-shake' : ''}`}
-              >
-                {/* Enemy sprite */}
-                <div className="w-24 h-24 flex items-center justify-center">
-                  {getEnemySprite(enemy.type) ? (
-                    <img src={getEnemySprite(enemy.type)!} alt={enemy.name} className="w-20 h-20 object-contain" />
-                  ) : (
-                    <div className="w-16 h-16 bg-enemy-troll rounded-full flex items-center justify-center text-3xl">
-                      👹
+        {/* Comments Battle Arena */}
+        <div className="bg-card rounded-xl border border-border overflow-hidden">
+          <div className="p-3 border-b border-border bg-muted/50">
+            <p className="text-sm font-semibold text-muted-foreground">💬 Comments Section - Round {battleState.round}</p>
+          </div>
+
+          {/* Battle Area */}
+          <div className="relative p-6 min-h-[320px]">
+            {/* Enemies as bad comments */}
+            <div className="space-y-3 mb-8">
+              {enemies.map((enemy) => (
+                <div
+                  key={enemy.id}
+                  onClick={() => handleTargetSelect(enemy.id)}
+                  className={`flex items-start gap-3 p-3 rounded-lg transition-all duration-300 ${
+                    enemy.defeated ? 'opacity-30 grayscale bg-muted/20' : 'bg-destructive/10 hover:bg-destructive/20 cursor-pointer'
+                  } ${selectedTarget === enemy.id ? 'ring-2 ring-primary' : ''}
+                  ${battleState.selectedAttack && !enemy.defeated ? 'animate-pulse' : ''}
+                  ${battleState.animatingAttack === enemy.attack.animation || 
+                    battleState.animatingAttack === enemy.ultimate.animation ? 'animate-shake' : ''}`}
+                >
+                  {/* Enemy sprite */}
+                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-muted">
+                    <img 
+                      src={getEnemySprite(enemy.type)} 
+                      alt={enemy.name} 
+                      className="w-full h-full object-cover"
+                      style={{ mixBlendMode: 'multiply' }}
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-bold text-sm text-foreground">{enemy.name}</span>
+                      <span className="text-xs text-muted-foreground">•</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/20 text-destructive">
+                        {enemy.type}
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{enemy.comment}</p>
+                    
+                    {/* Health & Energy bars */}
+                    <div className="flex items-center gap-4 mt-2">
+                      <div className="flex items-center gap-1 flex-1">
+                        <Heart className="w-3 h-3 text-destructive" />
+                        <Progress 
+                          value={(enemy.health / enemy.maxHealth) * 100} 
+                          className="h-2 flex-1"
+                        />
+                        <span className="text-xs text-muted-foreground">{enemy.health}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-accent" />
+                        <span className="text-xs">{enemy.ultimateCharge}/{enemy.ultimate.chargeRounds}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Attack animations */}
+                  {battleState.animatingAttack === enemy.attack.animation && (
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                      {enemy.type === 'hater' && (
+                        <div className="w-24 h-2 bg-gradient-to-r from-primary to-transparent rotate-12 animate-ping origin-left" />
+                      )}
+                      {enemy.type === 'spam' && (
+                        <div className="relative">
+                          <div className="w-16 h-16 border-4 border-accent rounded-full animate-spin" />
+                          <div className="absolute inset-2 w-12 h-12 border-2 border-accent/50 rounded-full animate-ping" />
+                        </div>
+                      )}
+                      {enemy.type === 'troll' && (
+                        <div className="flex gap-1">
+                          {[0, 1, 2].map(i => (
+                            <span 
+                              key={i} 
+                              className="text-2xl animate-bounce"
+                              style={{ animationDelay: `${i * 100}ms` }}
+                            >
+                              🃏
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Ultimate animations */}
+                  {battleState.animatingAttack === enemy.ultimate.animation && (
+                    <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                      <div className="w-full h-full bg-gradient-to-r from-primary/50 via-accent/50 to-primary/50 animate-pulse" />
                     </div>
                   )}
                 </div>
+              ))}
+            </div>
 
-                {/* Enemy info */}
-                <div className="text-center mt-2">
-                  <p className="text-sm font-bold text-foreground">{enemy.name}</p>
-                  <Progress 
-                    value={(enemy.health / enemy.maxHealth) * 100} 
-                    className="h-2 mt-1"
-                  />
-                  <p className="text-xs text-muted-foreground">{enemy.health}/{enemy.maxHealth}</p>
+            {/* Good comments */}
+            {level.goodComments.map(gc => (
+              <div key={gc.id} className="flex items-start gap-3 p-3 rounded-lg bg-primary/10 mb-3">
+                <div className="w-8 h-8 rounded-full bg-primary/30 flex items-center justify-center">✨</div>
+                <div>
+                  <span className="font-bold text-sm text-primary">{gc.author}</span>
+                  <p className="text-sm text-muted-foreground">{gc.comment}</p>
                 </div>
-
-                {/* Attack animation effects */}
-                {battleState.animatingAttack === enemy.attack.animation && (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    {enemy.attack.animation === 'tail-swipe' && (
-                      <div className="w-full h-1 bg-primary rotate-45 animate-ping" />
-                    )}
-                    {enemy.attack.animation === 'vacuum-suck' && (
-                      <div className="w-16 h-16 border-4 border-accent rounded-full animate-ping" />
-                    )}
-                    {enemy.attack.animation === 'card-throw' && (
-                      <span className="text-4xl animate-bounce">🃏</span>
-                    )}
-                    {enemy.attack.animation === 'gas-emit' && (
-                      <div className="w-20 h-20 bg-enemy-troll/50 rounded-full animate-ping" />
-                    )}
-                  </div>
-                )}
               </div>
             ))}
-          </div>
 
-          {/* Player */}
-          <div className="absolute bottom-4 left-4 flex items-end gap-4">
-            <div className={`transition-transform duration-300 ${
-              battleState.animatingAttack?.startsWith('jajanken') ? 'translate-x-8 scale-110' : ''
-            }`}>
-              <img src={gonSprite} alt="Gon" className="w-28 h-28 object-contain" />
-            </div>
-            
-            {/* Player attack effect */}
-            {battleState.animatingAttack?.startsWith('jajanken') && (
-              <div className="absolute right-0 top-1/2 -translate-y-1/2">
-                {battleState.animatingAttack === 'jajanken-rock' && (
-                  <span className="text-5xl animate-ping">👊</span>
-                )}
-                {battleState.animatingAttack === 'jajanken-paper' && (
-                  <span className="text-5xl animate-ping">✋</span>
-                )}
-                {battleState.animatingAttack === 'jajanken-scissors' && (
-                  <span className="text-5xl animate-ping">✌️</span>
-                )}
+            {/* Player section */}
+            <div className="absolute bottom-4 left-4 flex items-end gap-4">
+              <div className={`transition-all duration-500 ${
+                battleState.chargingAttack ? 'scale-110 animate-pulse' : ''
+              } ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-4' : ''}`}>
+                <img src={gonSprite} alt="Gon" className="w-24 h-24 object-contain" style={{ mixBlendMode: 'multiply' }} />
               </div>
-            )}
-          </div>
+              
+              {/* Player attack effects */}
+              {battleState.animatingAttack && (
+                <div className="absolute left-28 top-1/2 -translate-y-1/2">
+                  {battleState.animatingAttack === 'jajanken-rock' && (
+                    <div className="relative">
+                      <span className="text-6xl animate-ping">👊</span>
+                      <div className="absolute inset-0 w-16 h-16 bg-primary/30 rounded-full animate-ping" />
+                    </div>
+                  )}
+                  {battleState.animatingAttack === 'jajanken-paper' && (
+                    <div className="flex items-center">
+                      <div className="w-32 h-4 bg-gradient-to-r from-accent via-primary to-transparent rounded-full animate-pulse" />
+                    </div>
+                  )}
+                  {battleState.animatingAttack === 'jajanken-scissors' && (
+                    <div className="relative">
+                      <span className="text-5xl">✌️</span>
+                      <div className="absolute -right-4 top-1/2 w-24 h-1 bg-gradient-to-r from-primary to-transparent animate-ping origin-left" />
+                    </div>
+                  )}
+                  {battleState.animatingAttack === 'basic-punch' && (
+                    <span className="text-4xl animate-bounce">💥</span>
+                  )}
+                  {battleState.animatingAttack === 'ultimate-jajanken' && (
+                    <div className="relative">
+                      <span className="text-7xl animate-ping">⚡</span>
+                      <div className="absolute -inset-4 bg-gradient-to-r from-primary via-accent to-primary rounded-full opacity-50 animate-pulse" />
+                    </div>
+                  )}
+                </div>
+              )}
 
-          {/* Turn indicator */}
-          <div className="absolute top-4 left-1/2 -translate-x-1/2">
-            <span className={`px-4 py-2 rounded-full text-sm font-bold ${
-              battleState.turn === 'player' ? 'bg-primary text-primary-foreground' : 'bg-destructive text-destructive-foreground'
-            }`}>
-              {battleState.turn === 'player' ? '🎯 Your Turn' : '⚡ Enemy Turn'}
-            </span>
+              {/* Charge up effect */}
+              {battleState.chargingAttack && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-32 h-32 border-4 border-primary rounded-full animate-ping opacity-50" />
+                  <div className="absolute w-24 h-24 border-2 border-accent rounded-full animate-spin" />
+                </div>
+              )}
+            </div>
+
+            {/* Turn indicator */}
+            <div className="absolute top-4 right-4">
+              <span className={`px-4 py-2 rounded-full text-sm font-bold ${
+                battleState.turn === 'player' ? 'bg-primary text-primary-foreground' : 'bg-destructive text-destructive-foreground'
+              }`}>
+                {battleState.turn === 'player' ? '🎯 Your Turn' : '⚡ Enemy Turn'}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Player HUD */}
-        <div className="bg-card rounded-xl border-2 border-border p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border p-4 my-4">
           <div className="flex items-center gap-4">
-            <div className="flex-1">
+            <div className="flex-1 space-y-2">
               <div className="flex justify-between mb-1">
-                <span className="font-bold">Gon</span>
+                <span className="font-bold flex items-center gap-2">
+                  <Heart className="w-4 h-4 text-destructive" /> Gon
+                </span>
                 <span className="text-sm">{playerHealth}/{player.maxHealth} HP</span>
               </div>
               <Progress value={(playerHealth / player.maxHealth) * 100} className="h-3" />
+              
+              <div className="flex justify-between mb-1">
+                <span className="text-sm flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-accent" /> Energy
+                </span>
+                <span className="text-sm">{playerEnergy}/{player.maxEnergy}</span>
+              </div>
+              <Progress value={(playerEnergy / player.maxEnergy) * 100} className="h-2 bg-muted [&>div]:bg-accent" />
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Level {player.level}</p>
-              <p className="text-xs text-xp">ATK: {player.attackPower}</p>
+              <p className="text-xs text-primary">ATK: {player.attackPower}</p>
+              <div className="flex items-center gap-1 mt-1">
+                <Sparkles className={`w-4 h-4 ${ultReady ? 'text-primary animate-pulse' : 'text-muted-foreground'}`} />
+                <span className="text-xs">{playerUltCharge}/{player.ultimate.chargeRounds}</span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Attack selection */}
-        <div className="bg-card rounded-xl border-2 border-border p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border p-4 mb-4">
           <h3 className="text-lg font-bold mb-3">
             {battleState.selectedAttack 
-              ? `Select target for ${battleState.selectedAttack.name}` 
+              ? `Tap a target for ${battleState.selectedAttack.name}` 
               : 'Choose your attack:'}
           </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
             {player.attacks.map((attack) => (
               <Button
                 key={attack.id}
                 variant={battleState.selectedAttack?.id === attack.id ? 'default' : 'secondary'}
                 className="h-auto py-3 flex flex-col items-center"
                 onClick={() => handleAttackSelect(attack)}
-                disabled={isAnimating || battleState.turn !== 'player'}
+                disabled={isAnimating || battleState.turn !== 'player' || playerEnergy < attack.energyCost}
               >
                 <span className="font-bold">{attack.name}</span>
                 <span className="text-xs opacity-75">{attack.damage + Math.floor(player.attackPower * 0.5)} DMG</span>
+                <span className="text-xs text-accent">{attack.energyCost} EN</span>
               </Button>
             ))}
+            <Button
+              variant={ultReady ? 'default' : 'outline'}
+              className={`h-auto py-3 flex flex-col items-center ${ultReady ? 'bg-gradient-to-r from-primary to-accent animate-pulse' : ''}`}
+              onClick={handleUltimateSelect}
+              disabled={isAnimating || battleState.turn !== 'player' || !ultReady}
+            >
+              <span className="font-bold">ULTIMATE</span>
+              <span className="text-xs opacity-75">{player.ultimate.damage + player.attackPower} DMG</span>
+              <span className="text-xs">{ultReady ? 'READY!' : `${playerUltCharge}/${player.ultimate.chargeRounds}`}</span>
+            </Button>
           </div>
         </div>
 
         {/* Battle log */}
-        <div className="bg-muted rounded-xl p-4 max-h-32 overflow-y-auto">
+        <div className="bg-muted rounded-xl p-4 max-h-24 overflow-y-auto">
           {battleState.battleLog.map((log, index) => (
             <p key={index} className={`text-sm ${index === battleState.battleLog.length - 1 ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
               &gt; {log}
