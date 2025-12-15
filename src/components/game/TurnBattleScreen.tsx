@@ -407,7 +407,7 @@ export const TurnBattleScreen = ({
             {/* Player section */}
             <div className="absolute bottom-4 left-4 flex items-end gap-4">
               <div className={`transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-4' : ''}`}>
-                <img alt="Gon" className="w-24 h-24 object-contain drop-shadow-lg" src="/lovable-uploads/8b60f1c8-9b0d-487e-ad28-c32735cd3c7f.png" />
+                <img alt="Gon" className="w-24 h-24 object-contain drop-shadow-lg" src="/lovable-uploads/715c8365-e143-4d27-ae24-8d6d58cbc070.png" />
               </div>
               
               {/* Player attack effects */}
