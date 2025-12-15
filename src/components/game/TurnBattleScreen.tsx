@@ -315,66 +315,63 @@ export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }:
 
           {/* Battle Area */}
           <div className="relative p-6 min-h-[320px]">
-            {/* Enemies as bad comments */}
-            <div className="space-y-3 mb-8">
+            {/* Enemies as living characters */}
+            <div className="flex flex-wrap justify-center gap-4 mb-8">
               {enemies.map((enemy) => (
                 <div
                   key={enemy.id}
                   onClick={() => handleTargetSelect(enemy.id)}
-                  className={`flex items-start gap-3 p-3 rounded-lg transition-all duration-300 ${
-                    enemy.defeated ? 'opacity-30 grayscale bg-muted/20' : 'bg-destructive/10 hover:bg-destructive/20 cursor-pointer'
-                  } ${selectedTarget === enemy.id ? 'ring-2 ring-primary' : ''}
+                  className={`relative flex flex-col items-center p-4 rounded-xl transition-all duration-300 ${
+                    enemy.defeated ? 'opacity-30 grayscale' : 'hover:scale-105 cursor-pointer'
+                  } ${selectedTarget === enemy.id ? 'ring-2 ring-primary bg-primary/10' : 'bg-card/50'}
                   ${battleState.selectedAttack && !enemy.defeated ? 'animate-pulse' : ''}
                   ${battleState.animatingAttack === enemy.attack.animation || 
                     battleState.animatingAttack === enemy.ultimate.animation ? 'animate-shake' : ''}`}
                 >
-                  {/* Enemy sprite */}
-                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-muted">
+                  {/* Enemy sprite - no background */}
+                  <div className="w-20 h-20 flex items-center justify-center mb-2">
                     <img 
                       src={getEnemySprite(enemy.type)} 
                       alt={enemy.name} 
-                      className="w-full h-full object-cover"
-                      style={{ mixBlendMode: 'multiply' }}
+                      className="w-full h-full object-contain drop-shadow-lg"
+                      style={{ 
+                        filter: enemy.defeated ? 'grayscale(1)' : 'none',
+                      }}
                     />
                   </div>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-sm text-foreground">{enemy.name}</span>
-                      <span className="text-xs text-muted-foreground">•</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/20 text-destructive">
-                        {enemy.type}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{enemy.comment}</p>
+                  <div className="text-center">
+                    <span className="font-bold text-sm text-foreground block">{enemy.name}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/20 text-destructive">
+                      {enemy.type}
+                    </span>
+                  </div>
                     
-                    {/* Health & Energy bars */}
-                    <div className="flex items-center gap-4 mt-2">
-                      <div className="flex items-center gap-1 flex-1">
-                        <Heart className="w-3 h-3 text-destructive" />
-                        <Progress 
-                          value={(enemy.health / enemy.maxHealth) * 100} 
-                          className="h-2 flex-1"
-                        />
-                        <span className="text-xs text-muted-foreground">{enemy.health}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-accent" />
-                        <span className="text-xs">{enemy.ultimateCharge}/{enemy.ultimate.chargeRounds}</span>
-                      </div>
+                  {/* Health & Energy bars */}
+                  <div className="w-full mt-2 space-y-1">
+                    <div className="flex items-center gap-1">
+                      <Heart className="w-3 h-3 text-destructive" />
+                      <Progress 
+                        value={(enemy.health / enemy.maxHealth) * 100} 
+                        className="h-2 flex-1"
+                      />
+                      <span className="text-xs text-muted-foreground">{enemy.health}</span>
+                    </div>
+                    <div className="flex items-center gap-1 justify-center">
+                      <Sparkles className="w-3 h-3 text-accent" />
+                      <span className="text-xs">{enemy.ultimateCharge}/{enemy.ultimate.chargeRounds}</span>
                     </div>
                   </div>
 
                   {/* Attack animations */}
                   {battleState.animatingAttack === enemy.attack.animation && (
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <div className="absolute -right-8 top-1/2 -translate-y-1/2 pointer-events-none z-10">
                       {enemy.type === 'hater' && (
                         <div className="w-24 h-2 bg-gradient-to-r from-primary to-transparent rotate-12 animate-ping origin-left" />
                       )}
                       {enemy.type === 'spam' && (
                         <div className="relative">
-                          <div className="w-16 h-16 border-4 border-accent rounded-full animate-spin" />
-                          <div className="absolute inset-2 w-12 h-12 border-2 border-accent/50 rounded-full animate-ping" />
+                          <div className="w-12 h-12 border-4 border-accent rounded-full animate-spin" />
                         </div>
                       )}
                       {enemy.type === 'troll' && (
@@ -382,7 +379,7 @@ export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }:
                           {[0, 1, 2].map(i => (
                             <span 
                               key={i} 
-                              className="text-2xl animate-bounce"
+                              className="text-xl animate-bounce"
                               style={{ animationDelay: `${i * 100}ms` }}
                             >
                               🃏
@@ -395,7 +392,7 @@ export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }:
 
                   {/* Ultimate animations */}
                   {battleState.animatingAttack === enemy.ultimate.animation && (
-                    <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                    <div className="absolute inset-0 pointer-events-none flex items-center justify-center rounded-xl overflow-hidden">
                       <div className="w-full h-full bg-gradient-to-r from-primary/50 via-accent/50 to-primary/50 animate-pulse" />
                     </div>
                   )}
@@ -419,7 +416,7 @@ export const TurnBattleScreen = ({ level, player, onVictory, onDefeat, onExit }:
               <div className={`transition-all duration-500 ${
                 battleState.chargingAttack ? 'scale-110 animate-pulse' : ''
               } ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-4' : ''}`}>
-                <img src={gonSprite} alt="Gon" className="w-24 h-24 object-contain" style={{ mixBlendMode: 'multiply' }} />
+                <img src={gonSprite} alt="Gon" className="w-24 h-24 object-contain drop-shadow-lg" />
               </div>
               
               {/* Player attack effects */}
