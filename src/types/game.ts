@@ -1,13 +1,35 @@
-export type EnemyType = 'troll' | 'hate' | 'spam' | 'bully';
+export type EnemyType = 'meruem' | 'shizuku' | 'hisoka' | 'troll';
+
+export interface Position {
+  x: number;
+  y: number;
+}
+
+export interface EnemyAttack {
+  name: string;
+  damage: number;
+  animation: 'tail-swipe' | 'vacuum-suck' | 'card-throw' | 'gas-emit' | 'clone';
+  description: string;
+}
 
 export interface Enemy {
   id: string;
   type: EnemyType;
+  name: string;
   comment: string;
   health: number;
   maxHealth: number;
-  damage: number;
+  attack: EnemyAttack;
   defeated: boolean;
+  position?: Position;
+}
+
+export interface PlayerAttack {
+  id: string;
+  name: string;
+  damage: number;
+  description: string;
+  animation: 'jajanken-rock' | 'jajanken-paper' | 'jajanken-scissors' | 'basic-punch';
 }
 
 export interface GoodComment {
@@ -27,6 +49,7 @@ export interface Level {
   goodComments: GoodComment[];
   completed: boolean;
   unlocked: boolean;
+  worldPosition: Position;
 }
 
 export interface Player {
@@ -36,6 +59,16 @@ export interface Player {
   level: number;
   xp: number;
   xpToNext: number;
+  position: Position;
+  attacks: PlayerAttack[];
+}
+
+export interface BattleState {
+  turn: 'player' | 'enemy';
+  currentEnemyIndex: number;
+  selectedAttack: PlayerAttack | null;
+  animatingAttack: string | null;
+  battleLog: string[];
 }
 
 export interface GameState {
@@ -43,5 +76,6 @@ export interface GameState {
   levels: Level[];
   currentLevel: Level | null;
   inBattle: boolean;
-  gamePhase: 'feed' | 'battle' | 'victory' | 'defeat';
+  gamePhase: 'world' | 'cutscene' | 'battle' | 'victory' | 'defeat';
+  battleState: BattleState | null;
 }

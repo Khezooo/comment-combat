@@ -61,7 +61,7 @@ export const BattleScreen = ({
                                activeEnemies[0];
         if (attackingEnemy && !attackingEnemy.defeated) {
           setBattleMessage(`${attackingEnemy.type} attacks back!`);
-          toast.error(`-${attackingEnemy.damage} HP`, { duration: 1000 });
+          toast.error(`-${attackingEnemy.attack.damage} HP`, { duration: 1000 });
         }
       }
       setIsPlayerTurn(true);

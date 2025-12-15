@@ -7,11 +7,11 @@ interface EnemyCardProps {
   isPlayerTurn: boolean;
 }
 
-const enemyConfig = {
+const enemyConfig: Record<string, { emoji: string; label: string; bgClass: string }> = {
   troll: { emoji: '🧌', label: 'Troll', bgClass: 'bg-enemy-troll/20 border-enemy-troll' },
-  hate: { emoji: '😡', label: 'Hater', bgClass: 'bg-enemy-hate/20 border-enemy-hate' },
-  spam: { emoji: '🤖', label: 'Spam Bot', bgClass: 'bg-enemy-spam/20 border-enemy-spam' },
-  bully: { emoji: '👿', label: 'Bully', bgClass: 'bg-enemy-bully/20 border-enemy-bully' },
+  meruem: { emoji: '👑', label: 'Meruem', bgClass: 'bg-enemy-bully/20 border-enemy-bully' },
+  shizuku: { emoji: '🧹', label: 'Shizuku', bgClass: 'bg-enemy-spam/20 border-enemy-spam' },
+  hisoka: { emoji: '🃏', label: 'Hisoka', bgClass: 'bg-enemy-hate/20 border-enemy-hate' },
 };
 
 export const EnemyCard = ({ enemy, onAttack, isPlayerTurn }: EnemyCardProps) => {
