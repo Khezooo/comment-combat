@@ -36,7 +36,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
 
   // Check collision with levels
   const checkCollision = useCallback(() => {
-    const playerSize = 72;
+    const playerSize = 120;
     for (const level of levels) {
       const pos = levelPositions.current.get(level.id);
       if (!pos) continue;
@@ -83,7 +83,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
 
   // Game loop for movement
   useEffect(() => {
-    const speed = 5;
+    const speed = 6;
     let animationId: number;
 
     const gameLoop = () => {
@@ -94,8 +94,8 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
       }
 
       const containerRect = container.getBoundingClientRect();
-      const maxX = containerRect.width - 72;
-      const maxY = containerRect.height - 72;
+      const maxX = containerRect.width - 120;
+      const maxY = containerRect.height - 120;
 
       setPlayerPos((prev) => {
         let newX = prev.x;
@@ -192,12 +192,12 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
 
       {/* Player Character */}
       <div 
-        className="absolute z-50 transition-all duration-75 pointer-events-none"
+        className="absolute z-50 pointer-events-none"
         style={{ 
           left: playerPos.x, 
           top: playerPos.y,
-          width: 72,
-          height: 72,
+          width: 120,
+          height: 120,
         }}
       >
         <img 

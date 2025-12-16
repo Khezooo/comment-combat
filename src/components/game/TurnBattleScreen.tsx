@@ -346,7 +346,7 @@ export const TurnBattleScreen = ({
               {/* Gon - Left Side */}
               <div className="flex flex-col items-center">
                 <div className={`transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-8' : ''}`}>
-                  <img alt="Gon" className="w-36 h-36 object-contain drop-shadow-lg" src={gonFightSprite} />
+                  <img alt="Gon" className="w-56 h-56 object-contain drop-shadow-lg" src={gonFightSprite} />
                 </div>
                 
                 {/* Player attack effects */}
