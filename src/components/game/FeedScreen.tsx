@@ -4,7 +4,7 @@ import { PostCard } from './PostCard';
 import { PlayerHUD } from './PlayerHUD';
 import { Sparkles, Shield } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import gonSprite from '@/assets/sprites/gon.png';
+import gonSprite from '@/assets/sprites/gon-world.png';
 
 interface FeedScreenProps {
   levels: Level[];

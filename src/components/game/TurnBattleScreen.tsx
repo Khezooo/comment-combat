@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Level, Player, Enemy, PlayerAttack, BattleState } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import gonSprite from '@/assets/sprites/gon.png';
-import meruemSprite from '@/assets/sprites/meruem.jpeg';
+import gonFightSprite from '@/assets/sprites/gon-fight.png';
+import meruemSprite from '@/assets/sprites/meruem.png';
 import shizukuSprite from '@/assets/sprites/shizuku.png';
 import hisokaSprite from '@/assets/sprites/hisoka.png';
 import { toast } from 'sonner';
@@ -407,7 +407,7 @@ export const TurnBattleScreen = ({
             {/* Player section */}
             <div className="absolute bottom-4 left-4 flex items-end gap-4">
               <div className={`transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-4' : ''}`}>
-                <img alt="Gon" className="w-24 h-24 object-contain drop-shadow-lg" src="/lovable-uploads/715c8365-e143-4d27-ae24-8d6d58cbc070.png" />
+                <img alt="Gon" className="w-24 h-24 object-contain drop-shadow-lg" src={gonFightSprite} />
               </div>
               
               {/* Player attack effects */}
