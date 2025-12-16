@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Level } from '@/types/game';
-import meruemSprite from '@/assets/sprites/meruem.jpeg';
+import meruemSprite from '@/assets/sprites/meruem.png';
 import shizukuSprite from '@/assets/sprites/shizuku.png';
 import hisokaSprite from '@/assets/sprites/hisoka.png';
 
