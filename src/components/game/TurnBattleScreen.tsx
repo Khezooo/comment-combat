@@ -339,60 +339,92 @@ export const TurnBattleScreen = ({
             <p className="text-sm font-semibold text-muted-foreground">💬 Comments Section - Round {battleState.round}</p>
           </div>
 
-          {/* Battle Area */}
+          {/* Battle Area - Face to Face Layout */}
           <div className="relative p-6 min-h-[400px]">
-            {/* Enemies as living characters - horizontal line */}
-            <div className="flex justify-center items-start gap-6 mb-8">
-              {enemies.map(enemy => <div key={enemy.id} onClick={() => handleTargetSelect(enemy.id)} className={`relative flex flex-col items-center p-4 rounded-xl transition-all duration-300 w-40 ${enemy.defeated ? 'opacity-30 grayscale' : 'hover:scale-105 cursor-pointer'} ${selectedTarget === enemy.id ? 'ring-2 ring-primary bg-primary/10' : 'bg-card/50'}
-                  ${battleState.selectedAttack && !enemy.defeated ? 'animate-pulse' : ''}
-                  ${battleState.animatingAttack === enemy.attack.animation || battleState.animatingAttack === enemy.ultimate.animation ? 'animate-shake' : ''}`}>
-                  {/* Enemy sprite - no background */}
-                  <div className="w-32 h-32 flex items-center justify-center mb-2">
-                    <img src={getEnemySprite(enemy.type)} alt={enemy.name} className="w-full h-full object-contain drop-shadow-lg" style={{
-                  filter: enemy.defeated ? 'grayscale(1)' : 'none'
-                }} />
-                  </div>
+            {/* Battle Stage - Gon left, Enemies right */}
+            <div className="flex items-center justify-between gap-4 mb-6">
+              {/* Gon - Left Side */}
+              <div className="flex flex-col items-center">
+                <div className={`transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-8' : ''}`}>
+                  <img alt="Gon" className="w-36 h-36 object-contain drop-shadow-lg" src={gonFightSprite} />
+                </div>
+                
+                {/* Player attack effects */}
+                {battleState.animatingAttack && <div className="absolute left-40 top-1/2 -translate-y-1/2 z-20">
+                    {battleState.animatingAttack === 'jajanken-rock' && <div className="relative">
+                        <span className="text-6xl animate-ping">👊</span>
+                        <div className="absolute inset-0 w-16 h-16 bg-primary/30 rounded-full animate-ping" />
+                      </div>}
+                    {battleState.animatingAttack === 'jajanken-paper' && <div className="flex items-center">
+                        <div className="w-32 h-4 bg-gradient-to-r from-accent via-primary to-transparent rounded-full animate-pulse" />
+                      </div>}
+                    {battleState.animatingAttack === 'jajanken-scissors' && <div className="relative">
+                        <span className="text-5xl">✌️</span>
+                        <div className="absolute -right-4 top-1/2 w-24 h-1 bg-gradient-to-r from-primary to-transparent animate-ping origin-left" />
+                      </div>}
+                    {battleState.animatingAttack === 'basic-punch' && <span className="text-4xl animate-bounce">💥</span>}
+                    {battleState.animatingAttack === 'ultimate-jajanken' && <div className="relative">
+                        <span className="text-7xl animate-ping">⚡</span>
+                        <div className="absolute inset-0 w-24 h-24 bg-gradient-to-r from-primary via-accent to-primary rounded-full animate-pulse opacity-50" />
+                      </div>}
+                  </div>}
+              </div>
 
-                  <div className="text-center">
-                    <span className="font-bold text-sm text-foreground block">{enemy.name}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/20 text-destructive">
-                      {enemy.type}
-                    </span>
-                  </div>
-                    
-                  {/* Health & Energy bars */}
-                  <div className="w-full mt-2 space-y-1">
-                    <div className="flex items-center gap-1">
-                      <Heart className="w-3 h-3 text-destructive" />
-                      <Progress value={enemy.health / enemy.maxHealth * 100} className="h-2 flex-1" />
-                      <span className="text-xs text-muted-foreground">{enemy.health}</span>
+              {/* VS indicator */}
+              <div className="text-4xl font-bold text-primary animate-pulse">⚔️</div>
+
+              {/* Enemies - Right Side */}
+              <div className="flex items-center gap-3">
+                {enemies.map(enemy => <div key={enemy.id} onClick={() => handleTargetSelect(enemy.id)} className={`relative flex flex-col items-center p-3 rounded-xl transition-all duration-300 w-32 ${enemy.defeated ? 'opacity-30 grayscale' : 'hover:scale-105 cursor-pointer'} ${selectedTarget === enemy.id ? 'ring-2 ring-primary bg-primary/10' : 'bg-card/50'}
+                    ${battleState.selectedAttack && !enemy.defeated ? 'animate-pulse' : ''}
+                    ${battleState.animatingAttack === enemy.attack.animation || battleState.animatingAttack === enemy.ultimate.animation ? 'animate-shake' : ''}`}>
+                    {/* Enemy sprite */}
+                    <div className="w-24 h-24 flex items-center justify-center mb-2">
+                      <img src={getEnemySprite(enemy.type)} alt={enemy.name} className="w-full h-full object-contain drop-shadow-lg transform -scale-x-100" style={{
+                    filter: enemy.defeated ? 'grayscale(1)' : 'none'
+                  }} />
                     </div>
-                    <div className="flex items-center gap-1 justify-center">
-                      <Sparkles className="w-3 h-3 text-accent" />
-                      <span className="text-xs">{enemy.ultimateCharge}/{enemy.ultimate.chargeRounds}</span>
+
+                    <div className="text-center">
+                      <span className="font-bold text-xs text-foreground block">{enemy.name}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/20 text-destructive">
+                        {enemy.type}
+                      </span>
                     </div>
-                  </div>
+                      
+                    {/* Health & Energy bars */}
+                    <div className="w-full mt-2 space-y-1">
+                      <div className="flex items-center gap-1">
+                        <Heart className="w-3 h-3 text-destructive" />
+                        <Progress value={enemy.health / enemy.maxHealth * 100} className="h-2 flex-1" />
+                      </div>
+                      <div className="flex items-center gap-1 justify-center">
+                        <Sparkles className="w-3 h-3 text-accent" />
+                        <span className="text-xs">{enemy.ultimateCharge}/{enemy.ultimate.chargeRounds}</span>
+                      </div>
+                    </div>
 
-                  {/* Attack animations */}
-                  {battleState.animatingAttack === enemy.attack.animation && <div className="absolute -right-8 top-1/2 -translate-y-1/2 pointer-events-none z-10">
-                      {enemy.type === 'hater' && <div className="w-24 h-2 bg-gradient-to-r from-primary to-transparent rotate-12 animate-ping origin-left" />}
-                      {enemy.type === 'spam' && <div className="relative">
-                          <div className="w-12 h-12 border-4 border-accent rounded-full animate-spin" />
-                        </div>}
-                      {enemy.type === 'troll' && <div className="flex gap-1">
-                          {[0, 1, 2].map(i => <span key={i} className="text-xl animate-bounce" style={{
-                    animationDelay: `${i * 100}ms`
-                  }}>
-                              🃏
-                            </span>)}
-                        </div>}
-                    </div>}
+                    {/* Attack animations */}
+                    {battleState.animatingAttack === enemy.attack.animation && <div className="absolute -left-8 top-1/2 -translate-y-1/2 pointer-events-none z-10">
+                        {enemy.type === 'hater' && <div className="w-24 h-2 bg-gradient-to-l from-primary to-transparent -rotate-12 animate-ping origin-right" />}
+                        {enemy.type === 'spam' && <div className="relative">
+                            <div className="w-12 h-12 border-4 border-accent rounded-full animate-spin" />
+                          </div>}
+                        {enemy.type === 'troll' && <div className="flex gap-1">
+                            {[0, 1, 2].map(i => <span key={i} className="text-xl animate-bounce" style={{
+                      animationDelay: `${i * 100}ms`
+                    }}>
+                                🃏
+                              </span>)}
+                          </div>}
+                      </div>}
 
-                  {/* Ultimate animations */}
-                  {battleState.animatingAttack === enemy.ultimate.animation && <div className="absolute inset-0 pointer-events-none flex items-center justify-center rounded-xl overflow-hidden">
-                      <div className="w-full h-full bg-gradient-to-r from-primary/50 via-accent/50 to-primary/50 animate-pulse" />
-                    </div>}
-                </div>)}
+                    {/* Ultimate animations */}
+                    {battleState.animatingAttack === enemy.ultimate.animation && <div className="absolute inset-0 pointer-events-none flex items-center justify-center rounded-xl overflow-hidden">
+                        <div className="w-full h-full bg-gradient-to-r from-primary/50 via-accent/50 to-primary/50 animate-pulse" />
+                      </div>}
+                  </div>)}
+              </div>
             </div>
 
             {/* Good comments */}
@@ -403,39 +435,6 @@ export const TurnBattleScreen = ({
                   <p className="text-sm text-muted-foreground">{gc.comment}</p>
                 </div>
               </div>)}
-
-            {/* Player section */}
-            <div className="absolute bottom-4 left-4 flex items-end gap-4">
-              <div className={`transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-4' : ''}`}>
-                <img alt="Gon" className="w-40 h-40 object-contain drop-shadow-lg" src={gonFightSprite} />
-              </div>
-              
-              {/* Player attack effects */}
-              {battleState.animatingAttack && <div className="absolute left-28 top-1/2 -translate-y-1/2">
-                  {battleState.animatingAttack === 'jajanken-rock' && <div className="relative">
-                      <span className="text-6xl animate-ping">👊</span>
-                      <div className="absolute inset-0 w-16 h-16 bg-primary/30 rounded-full animate-ping" />
-                    </div>}
-                  {battleState.animatingAttack === 'jajanken-paper' && <div className="flex items-center">
-                      <div className="w-32 h-4 bg-gradient-to-r from-accent via-primary to-transparent rounded-full animate-pulse" />
-                    </div>}
-                  {battleState.animatingAttack === 'jajanken-scissors' && <div className="relative">
-                      <span className="text-5xl">✌️</span>
-                      <div className="absolute -right-4 top-1/2 w-24 h-1 bg-gradient-to-r from-primary to-transparent animate-ping origin-left" />
-                    </div>}
-                  {battleState.animatingAttack === 'basic-punch' && <span className="text-4xl animate-bounce">💥</span>}
-                  {battleState.animatingAttack === 'ultimate-jajanken' && <div className="relative">
-                      <span className="text-7xl animate-ping">⚡</span>
-                      <div className="absolute -inset-4 bg-gradient-to-r from-primary via-accent to-primary rounded-full opacity-50 animate-pulse" />
-                    </div>}
-                </div>}
-
-              {/* Charge up effect */}
-              {battleState.chargingAttack && <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-32 h-32 border-4 border-primary rounded-full animate-ping opacity-50" />
-                  <div className="absolute w-24 h-24 border-2 border-accent rounded-full animate-spin" />
-                </div>}
-            </div>
 
             {/* Turn indicator */}
             <div className="absolute top-4 right-4">
