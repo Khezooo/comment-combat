@@ -340,14 +340,14 @@ export const TurnBattleScreen = ({
           </div>
 
           {/* Battle Area */}
-          <div className="relative p-6 min-h-[320px]">
-            {/* Enemies as living characters */}
-            <div className="flex flex-wrap justify-center gap-4 mb-8">
-              {enemies.map(enemy => <div key={enemy.id} onClick={() => handleTargetSelect(enemy.id)} className={`relative flex flex-col items-center p-4 rounded-xl transition-all duration-300 ${enemy.defeated ? 'opacity-30 grayscale' : 'hover:scale-105 cursor-pointer'} ${selectedTarget === enemy.id ? 'ring-2 ring-primary bg-primary/10' : 'bg-card/50'}
+          <div className="relative p-6 min-h-[400px]">
+            {/* Enemies as living characters - horizontal line */}
+            <div className="flex justify-center items-start gap-6 mb-8">
+              {enemies.map(enemy => <div key={enemy.id} onClick={() => handleTargetSelect(enemy.id)} className={`relative flex flex-col items-center p-4 rounded-xl transition-all duration-300 w-40 ${enemy.defeated ? 'opacity-30 grayscale' : 'hover:scale-105 cursor-pointer'} ${selectedTarget === enemy.id ? 'ring-2 ring-primary bg-primary/10' : 'bg-card/50'}
                   ${battleState.selectedAttack && !enemy.defeated ? 'animate-pulse' : ''}
                   ${battleState.animatingAttack === enemy.attack.animation || battleState.animatingAttack === enemy.ultimate.animation ? 'animate-shake' : ''}`}>
                   {/* Enemy sprite - no background */}
-                  <div className="w-20 h-20 flex items-center justify-center mb-2">
+                  <div className="w-32 h-32 flex items-center justify-center mb-2">
                     <img src={getEnemySprite(enemy.type)} alt={enemy.name} className="w-full h-full object-contain drop-shadow-lg" style={{
                   filter: enemy.defeated ? 'grayscale(1)' : 'none'
                 }} />
@@ -407,7 +407,7 @@ export const TurnBattleScreen = ({
             {/* Player section */}
             <div className="absolute bottom-4 left-4 flex items-end gap-4">
               <div className={`transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-4' : ''}`}>
-                <img alt="Gon" className="w-24 h-24 object-contain drop-shadow-lg" src={gonFightSprite} />
+                <img alt="Gon" className="w-40 h-40 object-contain drop-shadow-lg" src={gonFightSprite} />
               </div>
               
               {/* Player attack effects */}

@@ -36,7 +36,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
 
   // Check collision with levels
   const checkCollision = useCallback(() => {
-    const playerSize = 48;
+    const playerSize = 72;
     for (const level of levels) {
       const pos = levelPositions.current.get(level.id);
       if (!pos) continue;
@@ -94,8 +94,8 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
       }
 
       const containerRect = container.getBoundingClientRect();
-      const maxX = containerRect.width - 48;
-      const maxY = containerRect.height - 48;
+      const maxX = containerRect.width - 72;
+      const maxY = containerRect.height - 72;
 
       setPlayerPos((prev) => {
         let newX = prev.x;
@@ -196,8 +196,8 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
         style={{ 
           left: playerPos.x, 
           top: playerPos.y,
-          width: 48,
-          height: 48,
+          width: 72,
+          height: 72,
         }}
       >
         <img 
