@@ -65,6 +65,7 @@ export interface Level {
   type: 'story' | 'post';
   author: string;
   avatar: string;
+  icon?: string;
   caption: string;
   image?: string;
   enemies: Enemy[];
