@@ -1,4 +1,8 @@
 import { Level, Enemy, GoodComment, Player, EnemyAttack, UltimateAttack } from '@/types/game';
+import hisokaIcon from '@/assets/level-icons/hisoka-icon.jpeg';
+import meruemIcon from '@/assets/level-icons/meruem-icon.jpeg';
+import shizukuIcon from '@/assets/level-icons/shizuku-icon.jpeg';
+import gymPixelart from '@/assets/level-images/gym-pixelart.jpeg';
 
 const createAttack = (type: Enemy['type']): EnemyAttack => {
   switch (type) {
@@ -108,6 +112,7 @@ export const initialLevels: Level[] = [
     type: 'story',
     author: 'creative_artist',
     avatar: '🎨',
+    icon: hisokaIcon,
     caption: 'Just finished my latest painting!',
     enemies: [
       createEnemy('1-1', 'troll', 'Troll', 'lol thats ugly 😂 ♠', 70, 1),
@@ -124,6 +129,8 @@ export const initialLevels: Level[] = [
     type: 'post',
     author: 'fitness_journey',
     avatar: '💪',
+    icon: shizukuIcon,
+    image: gymPixelart,
     caption: 'Day 30 of my workout journey!',
     enemies: [
       createEnemy('2-1', 'spam', 'Spam', 'Let me clean up your progress...', 80, 1),
@@ -141,6 +148,7 @@ export const initialLevels: Level[] = [
     type: 'story',
     author: 'new_gamer',
     avatar: '🎮',
+    icon: meruemIcon,
     caption: 'Finally beat the final boss!',
     enemies: [
       createEnemy('3-1', 'troll', 'Troll', 'Show me what you got! ♣', 90, 2),
