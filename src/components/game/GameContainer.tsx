@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { Level, Player, GameState } from '@/types/game';
 import { initialLevels, initialPlayer } from '@/data/levels';
+import { MainMenu } from './MainMenu';
+import { IntroCutscene } from './IntroCutscene';
 import { FeedScreen } from './FeedScreen';
 import { BattleCutscene } from './BattleCutscene';
 import { TurnBattleScreen } from './TurnBattleScreen';
@@ -14,7 +16,7 @@ export const GameContainer = () => {
     levels: initialLevels.map((l) => ({ ...l, enemies: l.enemies.map((e) => ({ ...e })) })),
     currentLevel: null,
     inBattle: false,
-    gamePhase: 'feed',
+    gamePhase: 'mainMenu',
     battleState: null,
   });
 
@@ -131,7 +133,27 @@ export const GameContainer = () => {
     }));
   }, []);
 
+  const handleStartGame = useCallback(() => {
+    setGameState((prev) => ({
+      ...prev,
+      gamePhase: 'introCutscene',
+    }));
+  }, []);
+
+  const handleIntroCutsceneComplete = useCallback(() => {
+    setGameState((prev) => ({
+      ...prev,
+      gamePhase: 'feed',
+    }));
+  }, []);
+
   switch (gameState.gamePhase) {
+    case 'mainMenu':
+      return <MainMenu onStart={handleStartGame} />;
+
+    case 'introCutscene':
+      return <IntroCutscene onComplete={handleIntroCutsceneComplete} />;
+
     case 'feed':
       return (
         <FeedScreen

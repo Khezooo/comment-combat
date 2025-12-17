@@ -6,6 +6,10 @@ import gonFightSprite from '@/assets/sprites/gon-fight.png';
 import meruemSprite from '@/assets/sprites/meruem.png';
 import shizukuSprite from '@/assets/sprites/shizuku.png';
 import hisokaSprite from '@/assets/sprites/hisoka.png';
+import auraGif from '@/assets/effects/aura.gif';
+import punchGif from '@/assets/effects/punch.gif';
+import paperGif from '@/assets/effects/paper.gif';
+import gymBg from '@/assets/backgrounds/gym-bg.gif';
 import { toast } from 'sonner';
 import { Zap, Heart, Sparkles } from 'lucide-react';
 interface TurnBattleScreenProps {
@@ -312,7 +316,7 @@ export const TurnBattleScreen = ({
   };
   const aliveEnemies = enemies.filter(e => !e.defeated);
   const ultReady = playerUltCharge >= player.ultimate.chargeRounds;
-  return <div className="min-h-screen bg-gradient-to-b from-background via-card to-background p-4">
+  return <div className="min-h-screen p-4 relative" style={{ backgroundImage: `url(${gymBg})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Ultimate Line Overlay */}
       {battleState.showingUltimateLine && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
           <div className="text-center animate-scale-in">
@@ -345,8 +349,17 @@ export const TurnBattleScreen = ({
             <div className="flex items-center justify-between gap-4 mb-6">
               {/* Gon - Left Side */}
               <div className="flex flex-col items-center">
-                <div className={`transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-8' : ''}`}>
-                  <img alt="Gon" className="w-56 h-56 object-contain drop-shadow-lg" src={gonFightSprite} />
+              <div className={`relative transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-8' : ''}`}>
+                  {/* Aura behind Gon during charging */}
+                  {(battleState.chargingAttack || battleState.animatingAttack === 'jajanken-rock' || battleState.animatingAttack === 'jajanken-paper') && (
+                    <img 
+                      src={auraGif} 
+                      alt="Aura"
+                      className="absolute -inset-8 w-72 h-72 object-contain z-0 opacity-80"
+                      style={{ transform: 'translate(-10%, -10%)' }}
+                    />
+                  )}
+                  <img alt="Gon" className="w-56 h-56 object-contain drop-shadow-lg relative z-10" src={gonFightSprite} />
                 </div>
                 
                 {/* Player attack effects */}
@@ -356,7 +369,12 @@ export const TurnBattleScreen = ({
                         <div className="absolute inset-0 w-16 h-16 bg-primary/30 rounded-full animate-ping" />
                       </div>}
                     {battleState.animatingAttack === 'jajanken-paper' && <div className="flex items-center">
-                        <div className="w-32 h-4 bg-gradient-to-r from-accent via-primary to-transparent rounded-full animate-pulse" />
+                        <img 
+                          src={paperGif} 
+                          alt="Paper projectile"
+                          className="w-24 h-24 object-contain animate-pulse"
+                          style={{ transform: 'scaleX(-1)' }}
+                        />
                       </div>}
                     {battleState.animatingAttack === 'jajanken-scissors' && <div className="relative">
                         <span className="text-5xl">✌️</span>
@@ -378,6 +396,17 @@ export const TurnBattleScreen = ({
                 {enemies.map(enemy => <div key={enemy.id} onClick={() => handleTargetSelect(enemy.id)} className={`relative flex flex-col items-center p-3 rounded-xl transition-all duration-300 w-32 ${enemy.defeated ? 'opacity-30 grayscale' : 'hover:scale-105 cursor-pointer'} ${selectedTarget === enemy.id ? 'ring-2 ring-primary bg-primary/10' : 'bg-card/50'}
                     ${battleState.selectedAttack && !enemy.defeated ? 'animate-pulse' : ''}
                     ${battleState.animatingAttack === enemy.attack.animation || battleState.animatingAttack === enemy.ultimate.animation ? 'animate-shake' : ''}`}>
+                    {/* Punch effect on enemy when hit by Rock */}
+                    {(battleState.animatingAttack === 'jajanken-rock' && selectedTarget === enemy.id) && (
+                      <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+                        <img 
+                          src={punchGif} 
+                          alt="Punch effect"
+                          className="w-32 h-32 object-contain"
+                        />
+                      </div>
+                    )}
+                    
                     {/* Enemy sprite */}
                     <div className="w-24 h-24 flex items-center justify-center mb-2">
                       <img src={getEnemySprite(enemy.type)} alt={enemy.name} className="w-full h-full object-contain drop-shadow-lg transform -scale-x-100" style={{
