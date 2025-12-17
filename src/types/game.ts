@@ -106,6 +106,6 @@ export interface GameState {
   levels: Level[];
   currentLevel: Level | null;
   inBattle: boolean;
-  gamePhase: 'feed' | 'cutscene' | 'battle' | 'victory' | 'defeat';
+  gamePhase: 'mainMenu' | 'introCutscene' | 'feed' | 'cutscene' | 'battle' | 'victory' | 'defeat';
   battleState: BattleState | null;
 }

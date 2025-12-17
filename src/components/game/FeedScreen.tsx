@@ -4,7 +4,7 @@ import { PostCard } from './PostCard';
 import { PlayerHUD } from './PlayerHUD';
 import { Sparkles, Shield } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import gonSprite from '@/assets/sprites/gon-world.png';
+import gonWalkSprite from '@/assets/sprites/gon-walk.gif';
 
 interface FeedScreenProps {
   levels: Level[];
@@ -18,6 +18,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
   const completedCount = levels.filter((l) => l.completed).length;
 
   const [playerPos, setPlayerPos] = useState({ x: 50, y: 300 });
+  const [facingRight, setFacingRight] = useState(true);
   const [nearLevel, setNearLevel] = useState<Level | null>(null);
   const keysPressed = useRef<Set<string>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
@@ -103,8 +104,14 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
 
         if (keysPressed.current.has('w') || keysPressed.current.has('arrowup')) newY -= speed;
         if (keysPressed.current.has('s') || keysPressed.current.has('arrowdown')) newY += speed;
-        if (keysPressed.current.has('a') || keysPressed.current.has('arrowleft')) newX -= speed;
-        if (keysPressed.current.has('d') || keysPressed.current.has('arrowright')) newX += speed;
+        if (keysPressed.current.has('a') || keysPressed.current.has('arrowleft')) {
+          newX -= speed;
+          setFacingRight(false);
+        }
+        if (keysPressed.current.has('d') || keysPressed.current.has('arrowright')) {
+          newX += speed;
+          setFacingRight(true);
+        }
 
         newX = Math.max(0, Math.min(newX, maxX));
         newY = Math.max(0, Math.min(newY, maxY));
@@ -151,7 +158,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
           <div className="flex items-center gap-2">
             <Shield className="w-6 h-6 text-primary" />
             <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Comment Guardian
+              Nen Guardians
             </h1>
           </div>
           <div className="flex items-center gap-2 px-3 py-1 bg-primary/20 rounded-full">
@@ -201,10 +208,13 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
         }}
       >
         <img 
-          src={gonSprite} 
+          src={gonWalkSprite} 
           alt="Player" 
           className="w-full h-full object-contain drop-shadow-lg"
-          style={{ imageRendering: 'pixelated' }}
+          style={{ 
+            imageRendering: 'pixelated',
+            transform: facingRight ? 'scaleX(1)' : 'scaleX(-1)',
+          }}
         />
         {nearLevel && (
           <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-bold animate-bounce">
