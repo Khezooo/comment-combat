@@ -4,7 +4,10 @@ import { PostCard } from './PostCard';
 import { PlayerHUD } from './PlayerHUD';
 import { Sparkles, Shield } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import gonWalkSprite from '@/assets/sprites/gon-walk.gif';
+import gonWalkDown from '@/assets/sprites/gon-walk-down.gif';
+import gonWalkUp from '@/assets/sprites/gon-walk-up.gif';
+import gonWalkLeft from '@/assets/sprites/gon-walk-left.gif';
+import gonWalkRight from '@/assets/sprites/gon-walk-right.gif';
 
 interface FeedScreenProps {
   levels: Level[];
@@ -18,7 +21,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
   const completedCount = levels.filter((l) => l.completed).length;
 
   const [playerPos, setPlayerPos] = useState({ x: 50, y: 300 });
-  const [facingRight, setFacingRight] = useState(true);
+  const [direction, setDirection] = useState<'up' | 'down' | 'left' | 'right'>('down');
   const [nearLevel, setNearLevel] = useState<Level | null>(null);
   const keysPressed = useRef<Set<string>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
@@ -102,15 +105,21 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
         let newX = prev.x;
         let newY = prev.y;
 
-        if (keysPressed.current.has('w') || keysPressed.current.has('arrowup')) newY -= speed;
-        if (keysPressed.current.has('s') || keysPressed.current.has('arrowdown')) newY += speed;
+        if (keysPressed.current.has('w') || keysPressed.current.has('arrowup')) {
+          newY -= speed;
+          setDirection('up');
+        }
+        if (keysPressed.current.has('s') || keysPressed.current.has('arrowdown')) {
+          newY += speed;
+          setDirection('down');
+        }
         if (keysPressed.current.has('a') || keysPressed.current.has('arrowleft')) {
           newX -= speed;
-          setFacingRight(false);
+          setDirection('left');
         }
         if (keysPressed.current.has('d') || keysPressed.current.has('arrowright')) {
           newX += speed;
-          setFacingRight(true);
+          setDirection('right');
         }
 
         newX = Math.max(0, Math.min(newX, maxX));
@@ -208,12 +217,11 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
         }}
       >
         <img 
-          src={gonWalkSprite} 
+          src={direction === 'up' ? gonWalkUp : direction === 'down' ? gonWalkDown : direction === 'left' ? gonWalkLeft : gonWalkRight} 
           alt="Player" 
           className="w-full h-full object-contain drop-shadow-lg"
           style={{ 
             imageRendering: 'pixelated',
-            transform: facingRight ? 'scaleX(1)' : 'scaleX(-1)',
           }}
         />
         {nearLevel && (
