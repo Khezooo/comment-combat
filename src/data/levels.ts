@@ -2,7 +2,7 @@ import { Level, Enemy, GoodComment, Player, EnemyAttack, UltimateAttack } from '
 import hisokaIcon from '@/assets/level-icons/hisoka-icon.jpeg';
 import meruemIcon from '@/assets/level-icons/meruem-icon.jpeg';
 import shizukuIcon from '@/assets/level-icons/shizuku-icon.jpeg';
-import gymPixelart from '@/assets/level-images/gym-pixelart.jpeg';
+import gymLevel2 from '@/assets/level-images/gym-level2.gif';
 
 const createAttack = (type: Enemy['type']): EnemyAttack => {
   switch (type) {
@@ -130,7 +130,7 @@ export const initialLevels: Level[] = [
     author: 'fitness_journey',
     avatar: '💪',
     icon: shizukuIcon,
-    image: gymPixelart,
+    image: gymLevel2,
     caption: 'Day 30 of my workout journey!',
     enemies: [
       createEnemy('2-1', 'spam', 'Spam', 'Let me clean up your progress...', 80, 1),

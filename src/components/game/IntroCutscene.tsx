@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import pixelworldBg from '@/assets/backgrounds/pixelworld.png';
+import dunyaBg from '@/assets/backgrounds/dunya.png';
 import portalGif from '@/assets/effects/portal.gif';
-import gonWalkSprite from '@/assets/sprites/gon-walk.gif';
+import gonWalkRight from '@/assets/sprites/gon-walk-right.gif';
 
 interface IntroCutsceneProps {
   onComplete: () => void;
@@ -89,7 +89,7 @@ export const IntroCutscene = ({ onComplete }: IntroCutsceneProps) => {
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: `url(${pixelworldBg})`,
+          backgroundImage: `url(${dunyaBg})`,
           imageRendering: 'pixelated',
         }}
       />
@@ -110,7 +110,7 @@ export const IntroCutscene = ({ onComplete }: IntroCutsceneProps) => {
           }}
         >
           <img
-            src={gonWalkSprite}
+            src={gonWalkRight}
             alt="Gon walking"
             className="w-32 h-32 object-contain drop-shadow-lg"
             style={{ 

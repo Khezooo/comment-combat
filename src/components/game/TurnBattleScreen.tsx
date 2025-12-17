@@ -9,7 +9,6 @@ import hisokaSprite from '@/assets/sprites/hisoka.png';
 import auraGif from '@/assets/effects/aura.gif';
 import punchGif from '@/assets/effects/punch.gif';
 import paperGif from '@/assets/effects/paper.gif';
-import gymBg from '@/assets/backgrounds/gym-bg.gif';
 import { toast } from 'sonner';
 import { Zap, Heart, Sparkles } from 'lucide-react';
 interface TurnBattleScreenProps {
@@ -316,7 +315,7 @@ export const TurnBattleScreen = ({
   };
   const aliveEnemies = enemies.filter(e => !e.defeated);
   const ultReady = playerUltCharge >= player.ultimate.chargeRounds;
-  return <div className="min-h-screen p-4 relative" style={{ backgroundImage: `url(${gymBg})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+  return <div className="min-h-screen p-4 relative bg-gradient-to-b from-background to-muted">
       {/* Ultimate Line Overlay */}
       {battleState.showingUltimateLine && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
           <div className="text-center animate-scale-in">
@@ -350,13 +349,17 @@ export const TurnBattleScreen = ({
               {/* Gon - Left Side */}
               <div className="flex flex-col items-center">
               <div className={`relative transition-all duration-500 ${battleState.chargingAttack ? 'scale-110 animate-pulse' : ''} ${battleState.animatingAttack?.startsWith('jajanken') || battleState.animatingAttack?.startsWith('ultimate') ? 'translate-x-8' : ''}`}>
-                  {/* Aura behind Gon during charging */}
+                  {/* Aura behind Gon during charging - centered on character */}
                   {(battleState.chargingAttack || battleState.animatingAttack === 'jajanken-rock' || battleState.animatingAttack === 'jajanken-paper') && (
                     <img 
                       src={auraGif} 
                       alt="Aura"
-                      className="absolute -inset-8 w-72 h-72 object-contain z-0 opacity-80"
-                      style={{ transform: 'translate(-10%, -10%)' }}
+                      className="absolute w-72 h-72 object-contain z-0 opacity-80"
+                      style={{ 
+                        left: '50%', 
+                        top: '50%', 
+                        transform: 'translate(-50%, -50%)',
+                      }}
                     />
                   )}
                   <img alt="Gon" className="w-56 h-56 object-contain drop-shadow-lg relative z-10" src={gonFightSprite} />
@@ -368,11 +371,11 @@ export const TurnBattleScreen = ({
                         <span className="text-6xl animate-ping">👊</span>
                         <div className="absolute inset-0 w-16 h-16 bg-primary/30 rounded-full animate-ping" />
                       </div>}
-                    {battleState.animatingAttack === 'jajanken-paper' && <div className="flex items-center">
+                    {battleState.animatingAttack === 'jajanken-paper' && <div className="flex items-center animate-[slideRight_0.8s_ease-out_forwards]">
                         <img 
                           src={paperGif} 
                           alt="Paper projectile"
-                          className="w-24 h-24 object-contain animate-pulse"
+                          className="w-24 h-24 object-contain"
                           style={{ transform: 'scaleX(-1)' }}
                         />
                       </div>}
