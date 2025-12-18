@@ -354,10 +354,10 @@ export const TurnBattleScreen = ({
                     <img 
                       src={auraGif} 
                       alt="Aura"
-                      className="absolute w-72 h-72 object-contain z-0 opacity-80"
+                      className="absolute w-40 h-40 object-contain z-0 opacity-80"
                       style={{ 
                         left: '50%', 
-                        top: '50%', 
+                        top: '55%', 
                         transform: 'translate(-50%, -50%)',
                       }}
                     />
@@ -376,7 +376,6 @@ export const TurnBattleScreen = ({
                           src={paperGif} 
                           alt="Paper projectile"
                           className="w-24 h-24 object-contain"
-                          style={{ transform: 'scaleX(-1)' }}
                         />
                       </div>}
                     {battleState.animatingAttack === 'jajanken-scissors' && <div className="relative">

@@ -31,6 +31,8 @@ export const StoryBubble = ({ level, onClick }: StoryBubbleProps) => {
         >
           {!isAccessible ? (
             <Lock className="w-5 h-5 text-muted-foreground" />
+          ) : level.icon ? (
+            <img src={level.icon} alt={level.author} className="w-full h-full rounded-full object-cover" />
           ) : (
             <span>{level.avatar}</span>
           )}
