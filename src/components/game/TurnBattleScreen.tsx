@@ -356,8 +356,8 @@ export const TurnBattleScreen = ({
                       alt="Aura"
                       className="absolute w-40 h-40 object-contain z-0 opacity-80"
                       style={{ 
-                        left: '50%', 
-                        top: '55%', 
+                        left: '55%', 
+                        top: '45%', 
                         transform: 'translate(-50%, -50%)',
                       }}
                     />
