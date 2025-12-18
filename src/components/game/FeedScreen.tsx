@@ -225,6 +225,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
         }}
       >
         <img 
+          key={`${direction}-${isMoving}`}
           src={isMoving 
             ? (direction === 'up' ? gonWalkUp : direction === 'down' ? gonWalkDown : direction === 'left' ? gonWalkLeft : gonWalkRight)
             : (direction === 'up' ? gonIdleUp : direction === 'down' ? gonIdleDown : direction === 'left' ? gonIdleLeft : gonIdleRight)
