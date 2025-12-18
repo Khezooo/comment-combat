@@ -8,6 +8,10 @@ import gonWalkDown from '@/assets/sprites/gon-walk-down.gif';
 import gonWalkUp from '@/assets/sprites/gon-walk-up.gif';
 import gonWalkLeft from '@/assets/sprites/gon-walk-left.gif';
 import gonWalkRight from '@/assets/sprites/gon-walk-right.gif';
+import gonIdleDown from '@/assets/sprites/gon-idle-down.gif';
+import gonIdleUp from '@/assets/sprites/gon-idle-up.gif';
+import gonIdleLeft from '@/assets/sprites/gon-idle-left.gif';
+import gonIdleRight from '@/assets/sprites/gon-idle-right.gif';
 
 interface FeedScreenProps {
   levels: Level[];
@@ -22,6 +26,7 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
 
   const [playerPos, setPlayerPos] = useState({ x: 50, y: 300 });
   const [direction, setDirection] = useState<'up' | 'down' | 'left' | 'right'>('down');
+  const [isMoving, setIsMoving] = useState(false);
   const [nearLevel, setNearLevel] = useState<Level | null>(null);
   const keysPressed = useRef<Set<string>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
@@ -100,6 +105,9 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
       const containerRect = container.getBoundingClientRect();
       const maxX = containerRect.width - 120;
       const maxY = containerRect.height - 120;
+
+      const movingNow = keysPressed.current.size > 0;
+      setIsMoving(movingNow);
 
       setPlayerPos((prev) => {
         let newX = prev.x;
@@ -217,7 +225,10 @@ export const FeedScreen = ({ levels, player, onSelectLevel }: FeedScreenProps) =
         }}
       >
         <img 
-          src={direction === 'up' ? gonWalkUp : direction === 'down' ? gonWalkDown : direction === 'left' ? gonWalkLeft : gonWalkRight} 
+          src={isMoving 
+            ? (direction === 'up' ? gonWalkUp : direction === 'down' ? gonWalkDown : direction === 'left' ? gonWalkLeft : gonWalkRight)
+            : (direction === 'up' ? gonIdleUp : direction === 'down' ? gonIdleDown : direction === 'left' ? gonIdleLeft : gonIdleRight)
+          } 
           alt="Player" 
           className="w-full h-full object-contain drop-shadow-lg"
           style={{ 
